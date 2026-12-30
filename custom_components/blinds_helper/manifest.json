@@ -1,0 +1,11 @@
+{
+  "domain": "blinds_helper",
+  "name": "Blinds Helper",
+  "codeowners": ["@HenrikJohnson"],
+  "config_flow": true,
+  "documentation": "https://github.com/HenrikJohnson/blinds-helper",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/HenrikJohnson/blinds-helper/issues",
+  "version": "0.1.0"
+}
