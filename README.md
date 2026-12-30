@@ -17,12 +17,13 @@ later via **Configure**:
 | Option | Effect |
 |---|---|
 | Invert open/closed state | Swaps the reported `open` and `closed` states |
+| Invert open/close commands | Sends `close` to the device when `open` is requested and vice versa |
 | Invert reported position | Reverses the position percentage (25% → 75%) |
 | Invert set-position commands | Reverses the position sent to the device when moving it to a position (enable this if "invert reported position" alone makes set-position land in the wrong spot) |
 | Invert opening/closing direction | Swaps the reported `opening` and `closing` states |
 
-Open/close/stop commands (and tilt commands) are always forwarded as-is, since
-those work correctly on typical misbehaving devices.
+Unless command inversion is enabled, all commands (including stop and tilt
+commands) are forwarded to the source entity unchanged.
 
 ## Installation
 

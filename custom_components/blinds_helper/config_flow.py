@@ -22,6 +22,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    CONF_INVERT_COMMANDS,
     CONF_INVERT_DIRECTION,
     CONF_INVERT_OPEN_CLOSED,
     CONF_INVERT_POSITION,
@@ -32,6 +33,7 @@ from .const import (
 
 INVERSION_OPTIONS = (
     CONF_INVERT_OPEN_CLOSED,
+    CONF_INVERT_COMMANDS,
     CONF_INVERT_POSITION,
     CONF_INVERT_SET_POSITION,
     CONF_INVERT_DIRECTION,

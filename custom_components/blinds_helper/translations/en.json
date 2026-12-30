@@ -8,6 +8,7 @@
           "name": "Name",
           "source_entity": "Cover entity",
           "invert_open_closed": "Invert open/closed state",
+          "invert_commands": "Invert open/close commands",
           "invert_position": "Invert reported position",
           "invert_set_position": "Invert set-position commands",
           "invert_direction": "Invert opening/closing direction"
@@ -15,6 +16,7 @@
         "data_description": {
           "source_entity": "The misbehaving blind/curtain entity to wrap.",
           "invert_open_closed": "Swap the reported open and closed states.",
+          "invert_commands": "Send close to the device when open is requested and vice versa.",
           "invert_position": "Reverse the reported position percentage (25% becomes 75%).",
           "invert_set_position": "Reverse the position sent to the device when moving it to a position.",
           "invert_direction": "Swap the reported opening and closing states."
@@ -29,12 +31,14 @@
         "description": "Change how the source cover is mapped to this helper.",
         "data": {
           "invert_open_closed": "Invert open/closed state",
+          "invert_commands": "Invert open/close commands",
           "invert_position": "Invert reported position",
           "invert_set_position": "Invert set-position commands",
           "invert_direction": "Invert opening/closing direction"
         },
         "data_description": {
           "invert_open_closed": "Swap the reported open and closed states.",
+          "invert_commands": "Send close to the device when open is requested and vice versa.",
           "invert_position": "Reverse the reported position percentage (25% becomes 75%).",
           "invert_set_position": "Reverse the position sent to the device when moving it to a position.",
           "invert_direction": "Swap the reported opening and closing states."

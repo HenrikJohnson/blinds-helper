@@ -43,6 +43,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import (
+    CONF_INVERT_COMMANDS,
     CONF_INVERT_DIRECTION,
     CONF_INVERT_OPEN_CLOSED,
     CONF_INVERT_POSITION,
@@ -75,6 +76,7 @@ class BlindsHelperCover(CoverEntity):
 
         options = config_entry.options
         self._invert_open_closed: bool = options.get(CONF_INVERT_OPEN_CLOSED, False)
+        self._invert_commands: bool = options.get(CONF_INVERT_COMMANDS, False)
         self._invert_position: bool = options.get(CONF_INVERT_POSITION, False)
         self._invert_set_position: bool = options.get(CONF_INVERT_SET_POSITION, False)
         self._invert_direction: bool = options.get(CONF_INVERT_DIRECTION, False)
@@ -181,11 +183,15 @@ class BlindsHelperCover(CoverEntity):
 
     async def async_open_cover(self, **kwargs: Any) -> None:
         """Open the cover."""
-        await self._async_call_command(SERVICE_OPEN_COVER)
+        await self._async_call_command(
+            SERVICE_CLOSE_COVER if self._invert_commands else SERVICE_OPEN_COVER
+        )
 
     async def async_close_cover(self, **kwargs: Any) -> None:
         """Close the cover."""
-        await self._async_call_command(SERVICE_CLOSE_COVER)
+        await self._async_call_command(
+            SERVICE_OPEN_COVER if self._invert_commands else SERVICE_CLOSE_COVER
+        )
 
     async def async_stop_cover(self, **kwargs: Any) -> None:
         """Stop the cover."""
