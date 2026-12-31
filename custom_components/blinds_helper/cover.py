@@ -43,12 +43,14 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import (
-    CONF_INVERT_COMMANDS,
     CONF_INVERT_DIRECTION,
     CONF_INVERT_OPEN_CLOSED,
     CONF_INVERT_POSITION,
     CONF_INVERT_SET_POSITION,
     CONF_SOURCE_ENTITY,
+    MODE_REVERSED,
+    MODE_SET_POSITION,
+    resolve_open_close_mode,
 )
 
 
@@ -76,7 +78,7 @@ class BlindsHelperCover(CoverEntity):
 
         options = config_entry.options
         self._invert_open_closed: bool = options.get(CONF_INVERT_OPEN_CLOSED, False)
-        self._invert_commands: bool = options.get(CONF_INVERT_COMMANDS, False)
+        self._open_close_mode: str = resolve_open_close_mode(options)
         self._invert_position: bool = options.get(CONF_INVERT_POSITION, False)
         self._invert_set_position: bool = options.get(CONF_INVERT_SET_POSITION, False)
         self._invert_direction: bool = options.get(CONF_INVERT_DIRECTION, False)
@@ -159,15 +161,23 @@ class BlindsHelperCover(CoverEntity):
     def supported_features(self) -> CoverEntityFeature:
         """Mirror the source entity's supported features."""
         state = self.hass.states.get(self._source_entity_id)
+        features: int | None = None
         if state is not None:
             features = state.attributes.get(ATTR_SUPPORTED_FEATURES)
-            if features is not None:
-                return CoverEntityFeature(features)
-        return (
-            CoverEntityFeature.OPEN
-            | CoverEntityFeature.CLOSE
-            | CoverEntityFeature.STOP
-        )
+        if features is None:
+            features = int(
+                CoverEntityFeature.OPEN
+                | CoverEntityFeature.CLOSE
+                | CoverEntityFeature.STOP
+            )
+        if self._open_close_mode == MODE_SET_POSITION:
+            # Open/close are implemented via SET_POSITION.
+            features |= int(
+                CoverEntityFeature.OPEN
+                | CoverEntityFeature.CLOSE
+                | CoverEntityFeature.SET_POSITION
+            )
+        return CoverEntityFeature(features)
 
     async def _async_call_command(
         self, service: str, data: dict[str, Any] | None = None
@@ -183,14 +193,28 @@ class BlindsHelperCover(CoverEntity):
 
     async def async_open_cover(self, **kwargs: Any) -> None:
         """Open the cover."""
-        await self._async_call_command(
-            SERVICE_CLOSE_COVER if self._invert_commands else SERVICE_OPEN_COVER
-        )
+        if self._open_close_mode == MODE_REVERSED:
+            await self._async_call_command(SERVICE_CLOSE_COVER)
+        elif self._open_close_mode == MODE_SET_POSITION:
+            await self._async_set_position(100)
+        else:
+            await self._async_call_command(SERVICE_OPEN_COVER)
 
     async def async_close_cover(self, **kwargs: Any) -> None:
         """Close the cover."""
+        if self._open_close_mode == MODE_REVERSED:
+            await self._async_call_command(SERVICE_OPEN_COVER)
+        elif self._open_close_mode == MODE_SET_POSITION:
+            await self._async_set_position(0)
+        else:
+            await self._async_call_command(SERVICE_CLOSE_COVER)
+
+    async def _async_set_position(self, position: int) -> None:
+        """Move the cover to a position, applying the set-position inversion."""
+        if self._invert_set_position:
+            position = 100 - position
         await self._async_call_command(
-            SERVICE_OPEN_COVER if self._invert_commands else SERVICE_CLOSE_COVER
+            SERVICE_SET_COVER_POSITION, {ATTR_POSITION: position}
         )
 
     async def async_stop_cover(self, **kwargs: Any) -> None:
@@ -199,12 +223,7 @@ class BlindsHelperCover(CoverEntity):
 
     async def async_set_cover_position(self, **kwargs: Any) -> None:
         """Move the cover to a specific position."""
-        position = kwargs[ATTR_POSITION]
-        if self._invert_set_position:
-            position = 100 - position
-        await self._async_call_command(
-            SERVICE_SET_COVER_POSITION, {ATTR_POSITION: position}
-        )
+        await self._async_set_position(kwargs[ATTR_POSITION])
 
     async def async_open_cover_tilt(self, **kwargs: Any) -> None:
         """Open the cover tilt."""

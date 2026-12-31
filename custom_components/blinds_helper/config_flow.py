@@ -18,22 +18,26 @@ from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
 )
 
 from .const import (
-    CONF_INVERT_COMMANDS,
     CONF_INVERT_DIRECTION,
     CONF_INVERT_OPEN_CLOSED,
     CONF_INVERT_POSITION,
     CONF_INVERT_SET_POSITION,
+    CONF_OPEN_CLOSE_MODE,
     CONF_SOURCE_ENTITY,
     DOMAIN,
+    OPEN_CLOSE_MODES,
+    resolve_open_close_mode,
 )
 
 INVERSION_OPTIONS = (
     CONF_INVERT_OPEN_CLOSED,
-    CONF_INVERT_COMMANDS,
     CONF_INVERT_POSITION,
     CONF_INVERT_SET_POSITION,
     CONF_INVERT_DIRECTION,
@@ -42,10 +46,25 @@ INVERSION_OPTIONS = (
 
 def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
     """Build the schema for the inversion options."""
+    booleans = {
+        option: vol.Required(option, default=defaults.get(option, False))
+        for option in INVERSION_OPTIONS
+    }
     return vol.Schema(
         {
-            vol.Required(option, default=defaults.get(option, False)): BooleanSelector()
-            for option in INVERSION_OPTIONS
+            booleans[CONF_INVERT_OPEN_CLOSED]: BooleanSelector(),
+            vol.Required(
+                CONF_OPEN_CLOSE_MODE, default=resolve_open_close_mode(defaults)
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(OPEN_CLOSE_MODES),
+                    translation_key="open_close_mode",
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            booleans[CONF_INVERT_POSITION]: BooleanSelector(),
+            booleans[CONF_INVERT_SET_POSITION]: BooleanSelector(),
+            booleans[CONF_INVERT_DIRECTION]: BooleanSelector(),
         }
     )
 

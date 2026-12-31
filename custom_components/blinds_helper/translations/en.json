@@ -8,7 +8,7 @@
           "name": "Name",
           "source_entity": "Cover entity",
           "invert_open_closed": "Invert open/closed state",
-          "invert_commands": "Invert open/close commands",
+          "open_close_mode": "Open/close command behavior",
           "invert_position": "Invert reported position",
           "invert_set_position": "Invert set-position commands",
           "invert_direction": "Invert opening/closing direction"
@@ -16,10 +16,19 @@
         "data_description": {
           "source_entity": "The misbehaving blind/curtain entity to wrap.",
           "invert_open_closed": "Swap the reported open and closed states.",
-          "invert_commands": "Send close to the device when open is requested and vice versa.",
+          "open_close_mode": "How open and close commands are sent to the device.",
           "invert_position": "Reverse the reported position percentage (25% becomes 75%).",
-          "invert_set_position": "Reverse the position sent to the device when moving it to a position.",
+          "invert_set_position": "Reverse the position sent to the device when moving it to a position. Also applies to open/close when using set position.",
           "invert_direction": "Swap the reported opening and closing states."
+        },
+        "selector": {
+          "open_close_mode": {
+            "options": {
+              "normal": "Normal (send open/close)",
+              "reversed": "Reversed (open sends close and vice versa)",
+              "set_position": "Use set position (open = 100%, close = 0%)"
+            }
+          }
         }
       }
     }
@@ -31,17 +40,26 @@
         "description": "Change how the source cover is mapped to this helper.",
         "data": {
           "invert_open_closed": "Invert open/closed state",
-          "invert_commands": "Invert open/close commands",
+          "open_close_mode": "Open/close command behavior",
           "invert_position": "Invert reported position",
           "invert_set_position": "Invert set-position commands",
           "invert_direction": "Invert opening/closing direction"
         },
         "data_description": {
           "invert_open_closed": "Swap the reported open and closed states.",
-          "invert_commands": "Send close to the device when open is requested and vice versa.",
+          "open_close_mode": "How open and close commands are sent to the device.",
           "invert_position": "Reverse the reported position percentage (25% becomes 75%).",
-          "invert_set_position": "Reverse the position sent to the device when moving it to a position.",
+          "invert_set_position": "Reverse the position sent to the device when moving it to a position. Also applies to open/close when using set position.",
           "invert_direction": "Swap the reported opening and closing states."
+        },
+        "selector": {
+          "open_close_mode": {
+            "options": {
+              "normal": "Normal (send open/close)",
+              "reversed": "Reversed (open sends close and vice versa)",
+              "set_position": "Use set position (open = 100%, close = 0%)"
+            }
+          }
         }
       }
     }
